@@ -1,24 +1,34 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import '../models/habit.dart';
 
-class HabitProvider with ChangeNotifier {
-  final List<Habit> _habits = [];
+class HabitProvider extends ChangeNotifier {
+  Timer? _timer;
+  int _secondsLeft = 0;
+  bool _isTracking = false;
 
-  List<Habit> get habits => _habits;
+  int get secondsLeft => _secondsLeft;
+  bool get isTracking => _isTracking;
 
-  void addHabit(String name, String time, String icon, List<int> selectedDays) {
-    _habits.add(Habit(
-      id: DateTime.now().toString(),
-      name: name,
-      time: time,
-      icon: icon,
-      selectedDays: selectedDays,
-    ));
+  void startTimer(int minutes) {
+    _secondsLeft = minutes * 60;
+    _isTracking = true;
     notifyListeners();
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_secondsLeft > 0) {
+        _secondsLeft--;
+        notifyListeners();
+      } else {
+        _timer?.cancel();
+        _isTracking = false;
+        notifyListeners();
+      }
+    });
   }
 
-  void toggleHabit(Habit habit) {
-    habit.toggleCompletion();
+  void stopTimer() {
+    _timer?.cancel();
+    _isTracking = false;
     notifyListeners();
   }
 }
